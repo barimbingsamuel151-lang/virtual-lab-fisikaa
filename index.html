@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VIRTUAL LAB FISIKA MODERN - STATIKA FLUIDA</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        /* ========================= */
+        /* RESET & BASE STYLES */
+        /* ========================= */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            min-height: 100vh;
+            color: #f1f5f9;
+        }
+
+        /* ========================= */
+        /* HEADER */
+        /* ========================= */
+        header {
+            background: linear-gradient(135deg, #0284c7, #0369a1);
+            color: white;
+            text-align: center;
+            padding: 30px 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        header p {
+            margin-top: 10px;
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        /* ========================= */
+        /* MENU & CARDS */
+        /* ========================= */
+        .container-menu {
+            width: 90%;
+            max-width: 1200px;
+            margin: 40px auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .card {
+            background: #1e293b;
+            border-radius: 20px;
+            padding: 30px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 25px -5px rgba(2, 132, 199, 0.2);
+            border-color: #38bdf8;
+        }
+
+        .card i {
+            font-size: 45px;
+            color: #38bdf8;
+            margin-bottom: 20px;
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover i {
+            transform: scale(1.1);
+        }
+
+        .card h2 {
+            font-size: 1.3rem;
+            margin-bottom: 12px;
+            color: #f8fafc;
+        }
+
+        .card p {
+            font-size: 0.95rem;
+            color: #94a3b8;
+            line-height: 1.5;
+        }
+
+        /* ========================= */
+        /* PAGE LAYOUT */
+        /* ========================= */
+        .page {
+            display: none;
+            width: 95%;
+            max-width: 1100px;
+            margin: 40px auto;
+            background: #1e293b;
+            border-radius: 24px;
+            padding: 35px;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.4);
+            border: 1px solid rgba(255,255,255,0.05);
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .page h1 {
+            color: #38bdf8;
+            margin-bottom: 25px;
+            font-size: 2rem;
+            border-bottom: 2px solid #334155;
+            padding-bottom: 10px;
+        }
+
+        .page h3 {
+            color: #38bdf8;
+            margin-top: 25px;
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+        }
+
+        .page p {
+            font-size: 1.05rem;
+            line-height: 1.7;
+            margin-bottom: 15px;
+            color: #cbd5e1;
+        }
+
+        blockquote {
+            background: #0f172a;
+            border-left: 4px solid #0284c7;
+            padding: 15px;
+            margin: 15px 0;
+            font-style: italic;
+            color: #e2e8f0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .list-info {
+            margin-left: 20px;
+            margin-bottom: 20px;
+            color: #cbd5e1;
+        }
+        .list-info li {
+            margin-bottom: 10px;
+            font-size: 1.05rem;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            background: #0284c7;
+            color: white;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        button:hover {
+            background: #0369a1;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: #475569;
+        }
+        .btn-secondary:hover {
+            background: #334155;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        /* ========================= */
+        /* LAB HIDROSTATIS */
+        /* ========================= */
+        .container {
+            display: flex;
+            justify-content: center;
+            align-items: stretch;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        .simulasi {
+            flex: 1;
+            min-width: 280px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #0f172a;
+            border-radius: 20px;
+            padding: 20px;
+            border: 2px dashed #334155;
+        }
+
+        .tank {
+            width: 220px;
+            height: 400px;
+            border: 6px solid #475569;
+            border-top: none;
+            border-radius: 0 0 20px 20px;
+            overflow: hidden;
+            position: relative;
+            background: #1e293b;
+        }
+
+        .water {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 90%; 
+            background: linear-gradient(to top, #1d4ed8, #3b82f6);
+            transition: background 0.5s ease;
+        }
+
+        .ruler {
+            position: absolute;
+            left: 10px;
+            top: 10%;
+            height: 90%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            color: #94a3b8;
+            font-weight: bold;
+            font-size: 11px;
+            z-index: 10;
+        }
+        .ruler-line {
+            position: absolute;
+            left: 35px;
+            top: 10%;
+            height: 90%;
+            border-left: 2px dashed rgba(255, 255, 255, 0.2);
+            z-index: 5;
+        }
+
+        .point {
+            width: 20px;
+            height: 20px;
+            background: #ef4444;
+            border-radius: 50%;
+            position: absolute;
+            right: 30px;
+            top: 0; 
+            transform: translateY(-50%);
+            border: 3px solid white;
+            box-shadow: 0 0 10px #ef4444;
+            transition: top 0.2s ease;
+            z-index: 12;
+        }
+
+        .kontrol {
+            flex: 1;
+            min-width: 320px;
+            background: #111827;
+            padding: 25px;
+            border-radius: 20px;
+            border: 1px solid #374151;
+        }
+
+        .kontrol h3 {
+            color: #f3f4f6;
+            font-size: 1rem;
+            margin-bottom: 8px;
+            margin-top: 15px;
+        }
+
+        input[type="range"], select, input[type="number"] {
+            width: 100%;
+            margin-bottom: 12px;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #374151;
+            font-size: 0.95rem;
+            background: #1f2937;
+            color: white;
+        }
+
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 15px 0;
+            background: #1f2937;
+            padding: 10px;
+            border-radius: 8px;
+        }
+        .checkbox-container input {
+            width: 18px;
+            height: 18px;
+        }
+
+        .rho-box {
+            background: #0c4a6e;
+            padding: 8px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 600;
+            color: #38bdf8;
+            margin-bottom: 12px;
+        }
+
+        .hasil {
+            background: #064e3b;
+            border: 2px solid #059669;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #34d399;
+            margin-top: 10px;
+        }
+
+        .rumus-box {
+            background: #0f172a;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin-top: 10px;
+            border: 1px solid #1e293b;
+        }
+
+        /* ========================= */
+        /* LAB ARCHIMEDES */
+        /* ========================= */
+        .praktikum-container {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        .kontrol-box, .simulasi-box, .hasil-box {
+            flex: 1;
+            min-width: 300px;
+            background: #111827;
+            padding: 25px;
+            border-radius: 20px;
+            border: 1px solid #374151;
+        }
+
+        .wadah {
+            width: 200px;
+            height: 320px;
+            margin: auto;
+            border: 5px solid #4b5563;
+            border-top: none;
+            border-radius: 0 0 15px 15px;
+            position: relative;
+            background: #1f2937;
+        }
+
+        .air {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 65%; 
+            background: rgba(56, 189, 248, 0.7);
+            transition: background 0.5s ease;
+        }
+
+        .benda {
+            width: 60px;
+            height: 60px;
+            background: #f97316;
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 6px;
+            transition: bottom 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+            bottom: 0; 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            border: 2px solid #ea580c;
+        }
+
+        .hasil-text {
+            font-size: 1rem;
+            margin-bottom: 10px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #374151;
+            color: #e5e7eb;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        .bg-terapung { background-color: #047857; color: #34d399; }
+        .bg-melayang { background-color: #b45309; color: #fbbf24; }
+        .bg-tenggelam { background-color: #be123c; color: #f87171; }
+
+        /* ========================= */
+        /* RESPONSIVE */
+        /* ========================= */
+        @media(max-width:768px){
+            .container, .praktikum-container {
+                flex-direction: column;
+            }
+            header h1 { font-size: 1.8rem; }
+            .page { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>VIRTUAL LAB FISIKA STATIK</h1>
+        <p>Eksperimen Interaktif Tekanan Hidrostatis & Gaya Buoyancy (Archimedes)</p>
+    </header>
+
+    <div id="menuUtama" class="container-menu">
+        <div class="card" onclick="bukaHalaman('hidrostatis')">
+            <i class="fas fa-water"></i>
+            <h2>Teori Hidrostatis</h2>
+            <p>Pelajari konsep tekanan zat cair serta visualisasi Tekanan Gauge vs Tekanan Mutlak.</p>
+        </div>
+        <div class="card" onclick="bukaHalaman('sop')">
+            <i class="fas fa-clipboard-list"></i>
+            <h2>SOP & Panduan</h2>
+            <p>Prosedur standar pengambilan data eksperimen virtual lab.</p>
+        </div>
+        <div class="card" onclick="bukaHalaman('praktikumHidro')">
+            <i class="fas fa-vial"></i>
+            <h2>Lab. Hidrostatis</h2>
+            <p>Uji interaktif kedalaman, densitas fluida, planet gravitasi, dan tekanan atmosfer luar.</p>
+        </div>
+        <div class="card" onclick="bukaHalaman('alat')">
+            <i class="fas fa-tools"></i>
+            <h2>Alat & Bahan Real</h2>
+            <p>Komparasi perangkat simulasi dengan instrumen laboratorium fisik asli.</p>
+        </div>
+        <div class="card" onclick="bukaHalaman('peraga')">
+            <i class="fas fa-flask"></i>
+            <h2>Eksperimen Mandiri</h2>
+            <p>Panduan membuat alat peraga mandiri berbasis Hukum Torricelli di rumah.</p>
+        </div>
+        <div class="card" onclick="bukaHalaman('archimedes')">
+            <i class="fas fa-ship"></i>
+            <h2>Teori Archimedes</h2>
+            <p>Analisis kondisi gaya apung, volume benda tercelup, dan hukum kesetimbangan gaya.</p>
+        </div>
+        <div class="card" onclick="bukaHalaman('praktikumArchi')">
+            <i class="fas fa-fill-drip"></i>
+            <h2>Lab. Archimedes</h2>
+            <p>Kombinasikan rasio massa jenis untuk melihat grafik kesetimbangan gaya normal secara presisi.</p>
+        </div>
+        <div class="card" onclick="bukaHalaman('tentang')">
+            <i class="fas fa-info-circle"></i>
+            <h2>Tim Pengembang</h2>
+            <p>Informasi profil developer dan akademisi perancang aplikasi.</p>
+        </div>
+    </div>
+
+    <div id="hidrostatis" class="page">
+        <h1>Eksplorasi Mendalam: Tekanan Hidrostatis & Hukum Utama</h1>
+        
+        <h3>1. Hakikat Fisis Tekanan Hidrostatis</h3>
+        <p>
+            Setiap zat cair memiliki massa yang dipengaruhi oleh medan gravitasi bumi. Ketika cairan berada di dalam suatu wadah, lapisan cairan bagian atas akan menekan lapisan di bawahnya akibat beratnya sendiri ($W = m \cdot g$). Resultan gaya tekan ini menyebar ke segala arah secara merata pada luas permukaan tertentu ($A$). Oleh karena itu, <strong>Tekanan Hidrostatis</strong> didefinisikan sebagai tekanan yang diberikan oleh fluida statis (diam) pada kedalaman tertentu akibat pengaruh gaya gravitasi.
+        </p>
+
+        <h3>2. Penurunan Rumus (Derivasi Matematis)</h3>
+        <p>
+            Secara fundamental, tekanan ($P$) adalah gaya per satuan luas ($P = \frac{F}{A}$). Pada fluida diam, gaya yang bekerja adalah gaya berat cairan itu sendiri ($F = W = m \cdot g$). 
+            Mengingat bahwa massa zat cair dapat dinyatakan melalui massa jenis ($\rho = \frac{m}{V} \rightarrow m = \rho \cdot V$) dan volume kolom zat cair adalah luas alas dikali tinggi ($V = A \cdot h$), maka:
+        </p>
+        <div class="rumus-box">
+            $$P_h = \frac{F}{A} = \frac{m \cdot g}{A} = \frac{(\rho \cdot A \cdot h) \cdot g}{A} = \rho \cdot g \cdot h$$
+        </div>
+        <ul class="list-info">
+            <li>• $P_h$ = Tekanan hidrostatis ($\text{Pa}$ atau $\text{N/m}^2$)</li>
+            <li>• $\rho$ = Massa jenis fluida ($\text{kg/m}^3$)</li>
+            <li>• $g$ = Percepatan gravitasi ($\text{m/s}^2$)</li>
+            <li>• $h$ = Kedalaman diukur dari <strong>permukaan bebas cairan</strong> ke bawah ($\text{m}$)</li>
+        </ul>
+
+        <h3>3. Perbedaan Tekanan Gauge vs Tekanan Mutlak (Absolut)</h3>
+        <p>
+            Di atmosfer Bumi, permukaan zat cair yang terbuka sebenarnya terus-menerus ditekan oleh air partikel udara luar sebesar $P_0 \approx 101.325\text{ Pa}$ ($1\text{ atm}$). 
+        </p>
+        <ul class="list-info">
+            <li>• <strong>Tekanan Gauge ($P_h$):</strong> Tekanan yang terukur oleh alat yang mengabaikan tekanan atmosfer (hanya menghitung beban cairannya saja).</li>
+            <li>• <strong>Tekanan Mutlak/Absolut ($P_{\text{total}}$):</strong> Nilai total tekanan yang sebenarnya dirasakan oleh benda di dalam air, yaitu penjumlahan tekanan atmosfer dengan tekanan hidrostatis.</li>
+        </ul>
+        <div class="rumus-box">
+            $$P_{\text{total}} = P_0 + (\rho \cdot g \cdot h)$$
+        </div>
+
+        <h3>4. Paradoks Hidrostatis & Hukum Utama Hidrostatis</h3>
+        <p>
+            Berdasarkan persamaan di atas, tekanan hidrostatis <strong>tidak dipengaruhi oleh bentuk wadah atau jumlah volume total zat cair</strong>, melainkan hanya bergantung pada kedalaman vertikal ($h$). Fenomena ini dikenal sebagai <i>Paradoks Hidrostatis</i>. 
+            <br><br>
+            <strong>Hukum Utama Hidrostatis menyatakan:</strong> <i>"Semua titik yang terletak pada bidang datar yang sama di dalam zat cair yang sejenis, memiliki tekanan hidrostatis yang sama besar."</i> Prinsip inilah yang mendasari aplikasi pipa U untuk mengukur massa jenis zat cair lain.
+        </p>
+
+        <button onclick="kembali()" class="btn-secondary" style="margin-top: 15px;">Kembali ke Menu</button>
+    </div>
+
+    <div id="sop" class="page">
+        <h1>SOP Praktikum Digital</h1>
+        <ul class="list-info">
+            <li>1. Lakukan kalibrasi awal dengan menekan tombol <strong>Reset</strong> pada simulator.</li>
+            <li>2. Ubah variabel bebas secara konstan (misal: naikkan kedalaman per 2 meter).</li>
+            <li>3. Amati perbedaan nilai saat Tekanan Atmosfer ($P_0$) diaktifkan vs dinonaktifkan.</li>
+            <li>4. Catat hasil kalkulator numerik pada logbook belajar Anda untuk membuat grafik hubungan linear.</li>
+        </ul>
+        <button onclick="kembali()" class="btn-secondary">Kembali ke Menu</button>
+    </div>
+
+    <div id="praktikumHidro" class="page">
+        <h1>Laboratorium Analisis Tekanan Cairan</h1>
+        <div class="container">
+            <div class="simulasi">
+                <div class="tank">
+                    <div class="ruler">
+                        <span>0m</span><span>2m</span><span>4m</span><span>6m</span><span>8m</span><span>10m</span>
+                    </div>
+                    <div class="ruler-line"></div>
+                    <div class="water" id="water">
+                        <div class="point" id="point"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="kontrol">
+                <h3>Variabel 1: Kedalaman Sensor (h)</h3>
+                <input type="range" id="depthSlider" min="0" max="10" step="0.1" value="2">
+                <p>Kedalaman: <strong id="depthValue" style="color:#38bdf8">2</strong> meter</p>
+
+                <h3>Variabel 2: Jenis Fluida (\(\rho\))</h3>
+                <select id="liquidSelect">
+                    <option value="1000">Air Murni (1000 kg/m³)</option>
+                    <option value="800">Alkohol / Etanol (800 kg/m³)</option>
+                    <option value="920">Minyak Goreng (920 kg/m³)</option>
+                    <option value="1030">Air Laut Pekat (1030 kg/m³)</option>
+                    <option value="13600">Raksa Cair (13600 kg/m³)</option>
+                </select>
+                <div class="rho-box">&rho; = <span id="rhoValue">1000</span> kg/m³</div>
+
+                <h3>Variabel 3: Medan Gravitasi Kustom (g)</h3>
+                <select id="gravityPreset">
+                    <option value="9.8">Bumi (9.8 m/s²)</option>
+                    <option value="1.62">Bulan (1.62 m/s²)</option>
+                    <option value="3.71">Mars (3.71 m/s²)</option>
+                    <option value="24.79">Yupiter (24.79 m/s²)</option>
+                </select>
+
+                <div class="checkbox-container">
+                    <input type="checkbox" id="atmCheckbox" checked>
+                    <label for="atmCheckbox">Aktifkan Tekanan Atmosfer Luar ($P_0 = 101.3 \text{ kPa}$)</label>
+                </div>
+
+                <h3>Total Tekanan Hasil Ukur ($P$)</h3>
+                <div class="hasil" id="pressureResult">0 Pa</div>
+                
+                <div class="btn-group">
+                    <button onclick="resetSimulasi()" class="btn-secondary">Reset</button>
+                    <button onclick="kembali()" class="btn-secondary">Kembali</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="alat" class="page">
+        <h1>Instrumen Lab Riil</h1>
+        <p>Untuk memvalidasi simulasi ini di laboratorium fisik nyata, instrumen yang digunakan meliputi:</p>
+        <ul class="list-info">
+            <li>• <strong>Pesawat Hartl:</strong> Seperangkat alat untuk membuktikan tekanan hidrostatik ke segala arah bernilai sama.</li>
+            <li>• <strong>U-Tube Manometer:</strong> Pipa U berisi raksa untuk membaca deviasi ketinggian fluida akibat tekanan.</li>
+            <li>• <strong>Digital Pressure Transducer:</strong> Sensor elektronik akurasi tinggi berbasis membran piezoelektrik.</li>
+        </ul>
+        <button onclick="kembali()" class="btn-secondary">Kembali ke Menu</button>
+    </div>
+
+    <div id="peraga" class="page">
+        <h1>Project Base Learning (Eksperimen Mandiri)</h1>
+        <p>Anda dapat menguji fenomena hidrodinamika dasar menggunakan botol kebocoran (Hukum Torricelli):</p>
+        <ul class="list-info">
+            <li>1. Siapkan botol air mineral bekas 1.5 Liter.</li>
+            <li>2. Beri 3 lubang secara vertikal menggunakan paku panas pada jarak masing-masing 5cm.</li>
+            <li>3. Isi air penuh dan buka isolasi penyumbat secara bersamaan.</li>
+            <li>4. Buktikan pancaran lubang terbawah memiliki kelajuan ($v = \sqrt{2gh}$) paling jauh akibat konversi energi potensial tekanan hidrostatis terbesar menjadi energi kinetik.</li>
+        </ul>
+        <button onclick="kembali()" class="btn-secondary">Kembali ke Menu</button>
+    </div>
+
+    <div id="archimedes" class="page">
+        <h1>Eksplorasi Mendalam: Hukum Archimedes & Kesetimbangan Gaya</h1>
+        
+        <h3>1. Asal-Usul Gaya Apung (Buoyancy Force)</h3>
+        <p>
+            Mengapa ada gaya yang mendorong benda ke atas saat dimasukkan ke dalam air? Jawabannya terletak pada <strong>perbedaan tekanan hidrostatis</strong>. 
+            Bagian bawah benda berada pada kedalaman yang lebih dalam daripada bagian atasnya ($h_{\text{bawah}} > h_{\text{atas}}$). Berdasarkan hukum hidrostatis, tekanan di bagian bawah benda jauh lebih besar daripada tekanan di bagian atas ($P_{\text{bawah}} > P_{\text{atas}}$). Perbedaan tekanan ini menghasilkan sebuah resultan gaya bersih yang mengarah ke atas, yang kita sebut sebagai <strong>Gaya Apung ($F_a$)</strong>.
+        </p>
+
+        <h3>2. Bunyi Hukum Archimedes & Formulasi</h3>
+        <blockquote>
+            <i>"Sebuah benda yang tenggelam sebagian atau seluruhnya ke dalam fluida akan mengalami gaya ke atas (gaya apung) yang besarnya sama dengan berat fluida yang dipindahkan oleh benda tersebut."</i>
+        </blockquote>
+        <div class="rumus-box">
+            $$F_a = w_{\text{fluida}} = m_f \cdot g = \rho_f \cdot g \cdot V_{\text{bf}}$$
+        </div>
+        <ul class="list-info">
+            <li>• $F_a$ = Gaya apung ke atas ($\text{N}$)</li>
+            <li>• $\rho_f$ = Massa jenis fluida/zat cair ($\text{kg/m}^3$)</li>
+            <li>• $V_{\text{bf}}$ = Volume benda yang <strong>tercelup/masuk</strong> di dalam fluida ($\text{m}^3$)</li>
+            <li>• $g$ = Percepatan gravitasi ($\text{m/s}^2$)</li>
+        </ul>
+
+        <h3>3. Analisis Hukum Newton pada 3 Kondisi Benda</h3>
+        <p>
+            Berdasarkan perbandingan massa jenis benda ($\rho_b$) dan massa jenis fluida ($\rho_f$), kita dapat menganalisis kesetimbangan mekanika statisnya menggunakan Hukum I Newton ($\sum F_y = 0$):
+        </p>
+        
+        <ul class="list-info" style="list-style-type: none; padding-left: 0;">
+            <li style="margin-bottom: 15px;">
+                <strong style="color: #34d399;">A. Mengapung ($\rho_b < \rho_f$):</strong><br>
+                Benda berada di permukaan, sebagian muncul di udara dan sebagian tercelup. Karena benda diam setimbang di permukaan, berlaku:
+                <br>$$\sum F_y = 0 \quad \rightarrow \quad F_a = W_{\text{benda}}$$
+                <br>Hubungan volume terendam: $$\frac{V_{\text{tercelup}}}{V_{\text{total}}} = \frac{\rho_b}{\rho_f}$$
+            </li>
+            <li style="margin-bottom: 15px;">
+                <strong style="color: #fbbf24;">B. Melayang ($\rho_b = \rho_f$):</strong><br>
+                Seluruh volume benda masuk ke dalam air ($V_{\text{tercelup}} = V_{\text{total}}$), namun benda tidak menyentuh dasar wadah. Jarak ke dasar tangki tidak memengaruhi gaya apung selama seluruh badan benda terendam penuh. Berlaku: $$F_a = W_{\text{benda}}$$
+            </li>
+            <li style="margin-bottom: 15px;">
+                <strong style="color: #f87171;">C. Tenggelam ($\rho_b > \rho_f$):</strong><br>
+                Gaya apung maksimum cairan tidak mampu menahan berat benda ($F_a < W_{\text{benda}}$), menyebabkan benda jatuh menabrak dasar wadah. Karena benda berhenti bergerak di dasar, terjadi kontak fisik yang memicu munculnya <strong>Gaya Normal ($N$)</strong> dari lantai wadah:
+                <br>$$\sum F_y = 0 \quad \rightarrow \quad F_a + N - W_{\text{benda}} = 0 \quad \rightarrow \quad N = W_{\text{benda}} - F_a$$
+            </li>
+        </ul>
+
+        <h3>4. Konsep Berat Semu (Apparent Weight)</h3>
+        <p>
+            Ketika Anda mengangkat batu di dalam air, batu terasa lebih ringan dibandingkan saat di darat. Ini bukan karena massa batu berkurang, melainkan karena adanya kontribusi gaya apung yang membantu mendorong batu ke atas. Berat yang terukur di dalam fluida disebut sebagai <strong>Berat Semu ($W_{\text{semu}}$)</strong>:
+        </p>
+        <div class="rumus-box">
+            $$W_{\text{semu}} = W_{\text{sebenarnya}} - F_a$$
+        </div>
+
+        <button onclick="kembali()" class="btn-secondary" style="margin-top: 15px;">Kembali ke Menu</button>
+    </div>
+
+    <div id="praktikumArchi" class="page">
+        <h1>Laboratorium Gaya Apung Kesetimbangan</h1>
+        <div class="praktikum-container">
+            <div class="kontrol-box">
+                <h2>Parameter Fisika</h2>
+                <label>Massa Jenis Balok Benda (\(\rho_b\))</label>
+                <input type="range" id="massaBenda" min="100" max="2500" step="50" value="500">
+                <div class="rho-box" style="background:#7c2d12; color:#ffedd5;" id="nilaiBenda">500 kg/m³</div>
+
+                <label>Massa Jenis Cairan Fluida (\(\rho_f\))</label>
+                <input type="range" id="massaFluida" min="600" max="1500" step="50" value="1000">
+                <div class="rho-box" id="nilaiFluida">1000 kg/m³</div>
+            </div>
+
+            <div class="simulasi-box">
+                <div class="wadah">
+                    <div class="air" id="wadahAir">
+                        <div class="benda" id="benda"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hasil-box">
+                <h2>Analisis Gaya Mekanika</h2>
+                <p class="hasil-text">Status Balok: <span id="status" class="badge">Mengapung</span></p>
+                <p class="hasil-text">Berat Nyata Benda ($W$): <strong id="beratBenda">0 N</strong></p>
+                <p class="hasil-text">Gaya Apung Maksimum ($F_a$): <strong id="gaya">0 N</strong></p>
+                <p class="hasil-text">Gaya Normal Dasar Wadah ($N$): <strong id="gayaNormal" style="color:#f43f5e">0 N</strong></p>
+                <p style="font-size:0.9rem; color:#94a3b8; line-height:1.4;" id="kesimpulan">Kesimpulan fisis: -</p>
+                
+                <button onclick="kembali()" class="btn-secondary" style="margin-top:20px;">Kembali ke Menu</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="tentang" class="page">
+        <h1>Kredit Akademik & Tim Pengembang</h1>
+        <p style="margin-bottom: 20px;">
+            Aplikasi media simulasi virtual laboratorium interaktif berbasis web ini dikembangkan sebagai instrumen bantu ajar digital pada materi mekanika fluida statis untuk mendukung visualisasi konsep secara mendalam.
+        </p>
+        
+        <div style="background: #111827; padding: 25px; border-radius: 15px; border: 1px solid #374151; margin-bottom: 20px;">
+            <h3 style="margin-top: 0; color: #38bdf8; font-size: 1.2rem; margin-bottom: 15px;">
+                <i class="fas fa-university" style="margin-right: 10px;"></i>Afiliasi Akademik
+            </h3>
+            <p style="font-size: 1.1rem; margin-bottom: 5px; color: #f8fafc; font-weight: 600;">
+                Program Studi S-1 Pendidikan Fisika
+            </p>
+            <p style="font-size: 1.2rem; color: #34d399; font-weight: 700; letter-spacing: 0.5px;">
+                Universitas Negeri Medan
+            </p>
+        </div>
+
+        <h3 style="color: #38bdf8; font-size: 1.1rem; margin-bottom: 10px;">
+            <i class="fas fa-users" style="margin-right: 10px;"></i>Anggota Kelompok Pengembang / Developer:
+        </h3>
+        <ul class="list-info" style="list-style-type: none; padding-left: 0;">
+            <li style="padding: 10px 15px; background: #1e293b; border-left: 4px solid #38bdf8; margin-bottom: 8px; border-radius: 0 8px 8px 0; font-weight: 600; color: #e2e8f0;">
+                Ade Ayu
+            </li>
+            <li style="padding: 10px 15px; background: #1e293b; border-left: 4px solid #38bdf8; margin-bottom: 8px; border-radius: 0 8px 8px 0; font-weight: 600; color: #e2e8f0;">
+                Samuel Baringbing
+            </li>
+            <li style="padding: 10px 15px; background: #1e293b; border-left: 4px solid #38bdf8; margin-bottom: 8px; border-radius: 0 8px 8px 0; font-weight: 600; color: #e2e8f0;">
+                Septi Maria Gultom
+            </li>
+            <li style="padding: 10px 15px; background: #1e293b; border-left: 4px solid #38bdf8; margin-bottom: 8px; border-radius: 0 8px 8px 0; font-weight: 600; color: #e2e8f0;">
+                Septya Yulandari
+            </li>
+        </ul>
+        
+        <button onclick="kembali()" class="btn-secondary" style="margin-top: 15px;">Kembali ke Menu</button>
+    </div>
+
+    <script>
+        /* ========================= */
+        /* PAGE NAVIGATION MANAGEMENT */
+        /* ========================= */
+        function bukaHalaman(id) {
+            document.getElementById("menuUtama").style.display = "none";
+            document.querySelectorAll(".page").forEach(page => page.style.display = "none");
+            document.getElementById(id).style.display = "block";
+            
+            if(id === 'praktikumHidro') updateHidrostatis();
+            if(id === 'praktikumArchi') simulasiArchimedes();
+            
+            // Memicu MathJax untuk memproses ulang halaman saat menu dibuka
+            if (window.MathJax) {
+                MathJax.typesetPromise();
+            }
+        }
+
+        function kembali() {
+            document.querySelectorAll(".page").forEach(page => page.style.display = "none");
+            document.getElementById("menuUtama").style.display = "grid";
+        }
+
+        /* ========================= */
+        /* LOGIKA ADVANCED TEKANAN HIDROSTATIS */
+        /* ========================= */
+        const slider = document.getElementById("depthSlider");
+        const depthValue = document.getElementById("depthValue");
+        const liquidSelect = document.getElementById("liquidSelect");
+        const gravityPreset = document.getElementById("gravityPreset");
+        const atmCheckbox = document.getElementById("atmCheckbox");
+        const pressureResult = document.getElementById("pressureResult");
+        const water = document.getElementById("water");
+        const rhoValue = document.getElementById("rhoValue");
+        const point = document.getElementById("point");
+
+        slider.addEventListener("input", updateHidrostatis);
+        liquidSelect.addEventListener("change", () => {
+            updateFluidaWarna();
+            updateHidrostatis();
+        });
+        gravityPreset.addEventListener("change", updateHidrostatis);
+        atmCheckbox.addEventListener("change", updateHidrostatis);
+
+        function updateFluidaWarna() {
+            let rho = liquidSelect.value;
+            rhoValue.innerHTML = rho;
+            if(rho == 1000) water.style.background = "linear-gradient(to top, #1d4ed8, #3b82f6)";
+            else if(rho == 800) water.style.background = "linear-gradient(to top, #b45309, #f59e0b)";
+            else if(rho == 920) water.style.background = "linear-gradient(to top, #65a30d, #a3e635)";
+            else if(rho == 1030) water.style.background = "linear-gradient(to top, #1e3a8a, #2563eb)";
+            else if(rho == 13600) water.style.background = "linear-gradient(to top, #374151, #6b7280)";
+        }
+
+        function updateHidrostatis() {
+            let h = parseFloat(slider.value);
+            let rho = parseFloat(liquidSelect.value);
+            let g = parseFloat(gravityPreset.value);
+
+            depthValue.innerHTML = h.toFixed(1);
+
+            let percentageTop = (h / 10) * 100;
+            point.style.top = percentageTop + "%";
+
+            let pressureGauge = rho * g * h;
+            let P0 = atmCheckbox.checked ? 101325 : 0; 
+            let totalPressure = P0 + pressureGauge;
+
+            pressureResult.innerHTML = Math.round(totalPressure).toLocaleString('id-ID') + " Pa";
+        }
+
+        function resetSimulasi() {
+            slider.value = 2;
+            liquidSelect.value = 1000;
+            gravityPreset.value = 9.8;
+            atmCheckbox.checked = true;
+            updateFluidaWarna();
+            updateHidrostatis();
+        }
+
+        /* ========================= */
+        /* LOGIKA ADVANCED ARCHIMEDES */
+        /* ========================= */
+        const inputMassaBenda = document.getElementById("massaBenda");
+        const inputMassaFluida = document.getElementById("massaFluida");
+
+        inputMassaBenda.addEventListener("input", simulasiArchimedes);
+        inputMassaFluida.addEventListener("input", simulasiArchimedes);
+
+        function simulasiArchimedes() {
+            let rhoBenda = parseInt(inputMassaBenda.value);
+            let rhoFluida = parseInt(inputMassaFluida.value);
+
+            document.getElementById("nilaiBenda").innerHTML = rhoBenda + " kg/m³";
+            document.getElementById("nilaiFluida").innerHTML = rhoFluida + " kg/m³";
+
+            let benda = document.getElementById("benda");
+            let statusBadge = document.getElementById("status");
+            
+            let g = 9.8;
+            let VolTotalBenda = 0.002; 
+            let berat = rhoBenda * g * VolTotalBenda; 
+            
+            let gayaApung = 0;
+            let gayaNormal = 0;
+            let statusText = "";
+            let kesimpulanText = "";
+
+            let tinggiAirPx = 208;
+            let tinggiBalokPx = 60;
+
+            if (rhoBenda < rhoFluida) {
+                statusText = "Terapung";
+                statusBadge.className = "badge bg-terapung";
+                kesimpulanText = "Kesetimbangan Dinamis: Karena &rho; Benda < &rho; Fluida, Gaya Apung maksimum mampu menahan berat benda sebelum tenggelam seutuhnya. Gaya Apung sama besarnya dengan Gaya Berat Nyata balok (Fa = W).";
+                
+                gayaApung = berat; 
+                gayaNormal = 0;
+
+                let rasioTercelup = rhoBenda / rhoFluida;
+                let bagianTercelupPx = tinggiBalokPx * rasioTercelup;
+                let posisiBottom = tinggiAirPx - bagianTercelupPx;
+                benda.style.bottom = posisiBottom + "px";
+
+            } else if (rhoBenda === rhoFluida) {
+                statusText = "Melayang";
+                statusBadge.className = "badge bg-melayang";
+                kesimpulanText = "Kesetimbangan Sempurna: Massa jenis bernilai sama persis. Balok terbenam seluruhnya di dalam cairan tanpa merasakan gaya tumpu dasar wadah (Fa = W, N = 0).";
+                
+                gayaApung = rhoFluida * g * VolTotalBenda;
+                gayaNormal = 0;
+                benda.style.bottom = (tinggiAirPx / 2 - tinggiBalokPx / 2) + "px"; 
+
+            } else {
+                statusText = "Tenggelam";
+                statusBadge.className = "badge bg-tenggelam";
+                kesimpulanText = "Gaya Berat Dominan: Karena &rho; Benda > &rho; Fluida, Gaya Apung cairan mencapai batas jenuh maksimumnya namun tidak sanggup menahan berat benda (Fa < W). Benda jatuh ke dasar memicu timbulnya Gaya Normal Tekan (N = W - Fa).";
+                
+                gayaApung = rhoFluida * g * VolTotalBenda; 
+                gayaNormal = berat - gayaApung; 
+                benda.style.bottom = "0px"; 
+            }
+
+            statusBadge.innerHTML = statusText;
+            document.getElementById("gaya").innerHTML = gayaApung.toFixed(2) + " N";
+            document.getElementById("beratBenda").innerHTML = berat.toFixed(2) + " N";
+            document.getElementById("gayaNormal").innerHTML = gayaNormal.toFixed(2) + " N";
+            document.getElementById("kesimpulan").innerHTML = "<strong>Analisis Mekanika:</strong> " + kesimpulanText;
+        }
+    </script>
+</body>
+</html>
